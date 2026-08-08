@@ -56,6 +56,10 @@ export const experienceConfig = {
     launchButton: 'LAUNCH',
   },
 
+  loading: {
+    memoriesLabel: 'LOADING MEMORIES',
+  },
+
   gift: {
     guessQuestion: 'WHAT DO YOU THINK IT IS?',
     guessPlaceholder: 'Write your guess',
@@ -426,9 +430,5 @@ For most personalized versions of this project, the recommended workflow is:
 ```
 
 Everything else can usually stay unchanged.
-
-```
-
-```
 
 ---
