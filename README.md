@@ -8,6 +8,8 @@ The template lets someone explore a small 3D universe, visit memory stars, disco
 
 No Three.js knowledge is required for basic customization.
 
+[Live Demo](https://3d-memory-gift-template.vercel.app/) · [Use this template](https://github.com/dannysophi17/3d-memory-gift-template/generate)
+
 ---
 
 ## About the project

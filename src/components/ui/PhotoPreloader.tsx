@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
+import { experienceConfig } from '@/config/experience.config';
 import { spaceConfig } from '@/config/stages.config';
 import { preloadPhotos } from '@/lib/photoSource';
 
@@ -39,7 +40,9 @@ export default function PhotoPreloader() {
 
   return (
     <div className="preload" aria-live="polite">
-      <span className="preload__label">CARGANDO RECUERDOS</span>
+      <span className="preload__label">
+        {experienceConfig.loading.memoriesLabel}
+      </span>
       <span className="preload__bar">
         <span
           className="preload__fill"

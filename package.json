@@ -4,6 +4,14 @@
   "description": "A customizable interactive 3D memory gift built with Next.js, React Three Fiber, Three.js, and Zustand.",
   "private": true,
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dannysophi17/3d-memory-gift-template.git"
+  },
+  "homepage": "https://3d-memory-gift-template.vercel.app/",
+  "bugs": {
+    "url": "https://github.com/dannysophi17/3d-memory-gift-template/issues"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",

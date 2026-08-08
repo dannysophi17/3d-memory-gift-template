@@ -14,6 +14,10 @@ export interface ExperienceConfig {
     launchButton: string;
   };
 
+  loading: {
+    memoriesLabel: string;
+  };
+
   gift: {
     guessQuestion: string;
     guessPlaceholder: string;
@@ -44,6 +48,10 @@ export const experienceConfig: ExperienceConfig = {
     closingMessage: 'Good luck!',
     recipientLabel: 'For',
     launchButton: 'LAUNCH',
+  },
+
+  loading: {
+    memoriesLabel: 'LOADING MEMORIES',
   },
 
   gift: {
