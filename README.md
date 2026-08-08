@@ -113,7 +113,12 @@ Once this repository is configured as a GitHub template, you can select:
 Use this template → Create a new repository
 ```
 
-Alternatively, you can clone the repository directly after it has been published to GitHub.
+Alternatively, clone the repository directly:
+
+```bash
+git clone https://github.com/dannysophi17/3d-memory-gift-template.git
+cd 3d-memory-gift-template
+```
 
 ### 2. Install dependencies
 
@@ -157,10 +162,9 @@ Missing memory photos are replaced automatically with generated placeholders.
 
 Before submitting changes or deploying the project, run:
 
-````bash
+```bash
 npm run check
----
-
+```
 
 ---
 
@@ -170,17 +174,17 @@ The template is designed so that most personalization happens through configurat
 
 The most common customization points are:
 
-| What you want to change | Location |
-| --- | --- |
-| Recipient and experience text | `src/config/experience.config.ts` |
-| Memories and photo collections | `src/data/memories.ts` |
-| Final gift | `src/config/gift.config.ts` |
-| Optional bonus content | `src/config/bonus.config.ts` |
-| Scene positions | `src/config/stages.config.ts` |
-| Photos | `public/photos/` |
-| 3D models | `public/models/` |
-| Videos | `public/video/` |
-| Audio | `public/audio/` |
+| What you want to change        | Location                          |
+| ------------------------------ | --------------------------------- |
+| Recipient and experience text  | `src/config/experience.config.ts` |
+| Memories and photo collections | `src/data/memories.ts`            |
+| Final gift                     | `src/config/gift.config.ts`       |
+| Optional bonus content         | `src/config/bonus.config.ts`      |
+| Scene positions                | `src/config/stages.config.ts`     |
+| Photos                         | `public/photos/`                  |
+| 3D models                      | `public/models/`                  |
+| Videos                         | `public/video/`                   |
+| Audio                          | `public/audio/`                   |
 
 For examples and the complete customization workflow, see the [Customization Guide](docs/customization.md).
 
@@ -210,11 +214,12 @@ For the project structure, design decisions, loading strategies, and internal ar
 
 ## Documentation
 
-| Guide | Description |
-| --- | --- |
-| [Customization](docs/customization.md) | Configure messages, memories, photos, gifts, models, bonus content, audio, and scene positions |
-| [Architecture](docs/architecture.md) | Understand the project structure, experience layers, state management, and rendering strategies |
-
+| Guide                                      | Description                                                                                     |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| [Customization](docs/customization.md)     | Configure messages, memories, photos, gifts, models, bonus content, audio, and scene positions  |
+| [Architecture](docs/architecture.md)       | Understand the project structure, experience layers, state management, and rendering strategies |
+| [Deployment](docs/deployment.md)           | Prepare, deploy, and verify the application in production                                       |
+| [Troubleshooting](docs/troubleshooting.md) | Diagnose common development, asset, rendering, and deployment problems                          |
 
 ## Code quality
 
@@ -316,7 +321,8 @@ Production build
 ```
 
 A successful `npm run check` is the recommended baseline before merging or deploying changes.
-````
+
+```
 
 ---
 
@@ -335,3 +341,4 @@ Please review [SECURITY.md](SECURITY.md) for instructions on reporting security 
 ## License
 
 This project is licensed under the [MIT License](LICENSE).
+```
