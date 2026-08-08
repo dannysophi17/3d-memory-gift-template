@@ -1,0 +1,1997 @@
+@import 'tailwindcss';
+
+:root {
+  font-family: Arial, Helvetica, sans-serif;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  background: #050816;
+}
+
+button {
+  font: inherit;
+}
+
+/* Experience Root — main wrapper */
+
+.experience-root {
+  position: relative;
+  min-height: 100vh;
+  /* Use the dynamic viewport unit so mobile browser chrome does not clip the UI */
+  min-height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+/* ExperienceCanvas */
+
+.experience-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  /* Gestures inside the canvas drive the 3D controls instead of scrolling the page */
+  touch-action: none;
+}
+
+.experience-canvas canvas {
+  display: block;
+  touch-action: none;
+}
+
+/* Retro scanline overlay */
+.experience-root::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.03) 2px,
+    rgba(0, 0, 0, 0.03) 3px
+  );
+}
+
+/* CRT-style vignette */
+.experience-root::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 55%,
+    rgba(0, 0, 0, 0.35) 100%
+  );
+}
+
+/* WebGL Error Fallback */
+
+.webgl-fallback {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+.webgl-fallback__gradient {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse at 30% 25%,
+      rgba(106, 76, 147, 0.6),
+      transparent 50%
+    ),
+    radial-gradient(
+      ellipse at 70% 75%,
+      rgba(35, 71, 130, 0.5),
+      transparent 50%
+    ),
+    linear-gradient(180deg, #050816 0%, #0b1028 40%, #12072b 100%);
+}
+
+/* ========================================
+   Photo Overlay — Fullscreen Modal
+   ======================================== */
+
+@keyframes photo-overlay-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes photo-overlay-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.photo-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  animation: photo-overlay-fade-in 300ms ease-out both;
+}
+
+.photo-overlay__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 8, 22, 0.85);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.photo-overlay__content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 90vw;
+  max-height: 90vh;
+  padding: 20px;
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 20px;
+  background: rgba(10, 15, 40, 0.8);
+  box-shadow:
+    0 0 40px rgba(168, 85, 247, 0.15),
+    0 0 80px rgba(0, 229, 255, 0.08),
+    0 30px 60px rgba(0, 0, 0, 0.5);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  animation: photo-overlay-scale-in 400ms ease-out both;
+}
+
+.photo-overlay__image {
+  display: block;
+  max-width: 80vw;
+  max-height: 70vh;
+  border-radius: 12px;
+  object-fit: contain;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+.photo-overlay__caption {
+  margin: 16px 0 0;
+  color: #d1d2df;
+  font-size: 1.05rem;
+  line-height: 1.5;
+  text-align: center;
+  text-shadow: 0 0 6px rgba(168, 85, 247, 0.3);
+}
+
+.photo-overlay__year {
+  color: #e9c979;
+  font-weight: 600;
+}
+
+.photo-overlay__close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 50%;
+  background: rgba(10, 15, 40, 0.7);
+  color: #e0f0ff;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition:
+    border-color 200ms ease,
+    background 200ms ease,
+    transform 200ms ease;
+}
+
+.photo-overlay__close:hover {
+  border-color: rgba(0, 229, 255, 0.5);
+  background: rgba(0, 229, 255, 0.1);
+  transform: scale(1.1);
+}
+
+.photo-overlay__close:active {
+  transform: scale(0.95);
+}
+
+.photo-overlay__close:focus-visible {
+  outline: 2px solid #00e5ff;
+  outline-offset: 2px;
+}
+
+/* ========================================
+   Responsive
+   ======================================== */
+
+@media (max-width: 600px) {
+  .photo-overlay {
+    padding: 12px;
+  }
+
+  .photo-overlay__content {
+    max-width: 95vw;
+    padding: 14px;
+    border-radius: 14px;
+  }
+
+  .photo-overlay__image {
+    max-width: 90vw;
+    max-height: 60vh;
+    border-radius: 8px;
+  }
+
+  .photo-overlay__caption {
+    font-size: 0.92rem;
+  }
+}
+
+@media (max-width: 375px) {
+  .photo-overlay {
+    padding: 8px;
+  }
+
+  .photo-overlay__content {
+    max-width: 100vw;
+    padding: 10px;
+    border-radius: 12px;
+  }
+
+  .photo-overlay__image {
+    max-width: 95vw;
+    max-height: 55vh;
+  }
+}
+
+/* ========================================
+   Star Navigation Bar
+   ======================================== */
+
+.star-nav {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: calc(100vw - 32px);
+  /* No panel chrome — the buttons stand on their own */
+  transform: translateX(-50%);
+  overflow-x: auto;
+}
+
+@supports (scrollbar-width: none) {
+  .star-nav {
+    scrollbar-width: none;
+  }
+}
+
+.star-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.star-nav__divider {
+  display: none;
+}
+
+.star-nav__btn {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 9px 18px;
+  border: 1px solid rgba(0, 229, 255, 0.35);
+  border-radius: 999px;
+  background: rgba(10, 22, 48, 0.75);
+  color: #d8ecff;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease,
+    background 180ms ease;
+}
+
+.star-nav__btn:hover:not(:disabled) {
+  border-color: rgba(0, 229, 255, 0.75);
+  background: rgba(0, 229, 255, 0.14);
+  box-shadow: 0 0 18px rgba(0, 229, 255, 0.3);
+  transform: translateY(-2px);
+}
+
+.star-nav__btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.97);
+}
+
+.star-nav__btn:focus-visible {
+  outline: 2px solid #00e5ff;
+  outline-offset: 2px;
+}
+
+.star-nav__btn--back {
+  border-color: rgba(168, 85, 247, 0.45);
+  background: rgba(40, 14, 66, 0.75);
+  color: #ecdcff;
+}
+
+.star-nav__btn--back:hover {
+  border-color: rgba(168, 85, 247, 0.85);
+  background: rgba(168, 85, 247, 0.18);
+  box-shadow: 0 0 18px rgba(168, 85, 247, 0.32);
+}
+
+.star-nav__btn--current {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: #cfe4ff;
+  cursor: default;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.65);
+}
+
+.star-nav__btn--gift {
+  border-color: rgba(255, 215, 0, 0.5);
+  background: rgba(58, 42, 6, 0.72);
+  color: #ffe9a8;
+}
+
+.star-nav__btn--gift:hover:not(:disabled) {
+  border-color: rgba(255, 215, 0, 0.9);
+  background: rgba(255, 215, 0, 0.16);
+  box-shadow: 0 0 18px rgba(255, 215, 0, 0.32);
+}
+
+.star-nav__btn--locked {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(20, 22, 34, 0.7);
+  color: #6c7686;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .star-nav {
+    bottom: 14px;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 20px;
+    justify-content: flex-start;
+  }
+
+  .star-nav__btn {
+    padding: 8px 13px;
+    font-size: 0.74rem;
+  }
+}
+
+/* ========================================
+   Nav bar progress pill
+   ======================================== */
+
+.star-nav__progress {
+  flex: 0 0 auto;
+  padding: 0 2px;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.7);
+  color: #b9cbe0;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+/* ========================================
+   Mobile / responsive refinements
+   ======================================== */
+
+@media (max-width: 860px) {
+  .star-nav {
+    bottom: max(16px, env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 520px) {
+  .star-nav {
+    left: 12px;
+    right: 12px;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    max-width: none;
+    justify-content: center;
+    gap: 10px;
+    transform: none;
+  }
+
+  .star-nav__btn {
+    min-height: 44px;
+    padding: 10px 14px;
+    font-size: 0.78rem;
+  }
+
+  .star-nav__progress {
+    font-size: 0.7rem;
+  }
+
+  /* The scanline overlay is distracting on small, dense screens */
+  .experience-root::before {
+    display: none;
+  }
+}
+
+/* Landscape phones: keep the bar compact so it does not cover the scene */
+@media (max-height: 480px) and (orientation: landscape) {
+  .star-nav {
+    bottom: 10px;
+  }
+
+  .star-nav__btn {
+    min-height: 38px;
+    padding: 7px 12px;
+    font-size: 0.72rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-overlay,
+  .photo-overlay__content {
+    animation: none;
+  }
+}
+
+/* ========================================
+   Indie game UI
+   ======================================== */
+
+@keyframes ui-fade-down {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ui-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ui-pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+  70% {
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ui-blink {
+  0%,
+  60% {
+    opacity: 1;
+  }
+  61%,
+  100% {
+    opacity: 0.15;
+  }
+}
+
+@keyframes ui-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+/* --- Intro overlay --- */
+
+.intro-ui {
+  position: fixed;
+  inset: 0;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: clamp(18px, 4vw, 44px) 16px
+    calc(clamp(20px, 5vh, 52px) + env(safe-area-inset-bottom));
+  font-family: var(--font-pixel), 'Courier New', monospace;
+  pointer-events: none;
+}
+
+.intro-ui__kicker {
+  margin: 0;
+  animation: ui-fade-down 900ms ease-out both;
+  animation-delay: 250ms;
+  color: #f0b64d;
+  font-size: clamp(0.5rem, 1.6vw, 0.62rem);
+  letter-spacing: 0.28em;
+  text-shadow: 0 2px 0 #4a2c08;
+}
+
+.intro-ui__bottom {
+  display: flex;
+  justify-content: center;
+  min-height: 68px;
+  align-items: center;
+}
+
+.intro-ui__prompt {
+  margin: 0;
+  color: #e6d9c2;
+  font-size: clamp(0.6rem, 2.2vw, 0.8rem);
+  letter-spacing: 0.14em;
+  text-shadow: 0 2px 0 #2a1a3a;
+  animation:
+    ui-fade-up 700ms ease-out both,
+    ui-bob 2.4s ease-in-out 700ms infinite;
+}
+
+.intro-ui__caret {
+  display: inline-block;
+  margin-right: 8px;
+  color: #f0b64d;
+  animation: ui-blink 1.1s steps(1) infinite;
+}
+
+/* --- Chunky game button --- */
+
+.game-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 14px 30px;
+  border: 3px solid #0b1c2b;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #43c9e8 0%, #1e8fb0 55%, #14657f 100%);
+  box-shadow:
+    0 5px 0 #0b3a4c,
+    0 10px 20px rgba(0, 0, 0, 0.45);
+  color: #06202b;
+  cursor: pointer;
+  font-family: var(--font-pixel), 'Courier New', monospace;
+  font-size: clamp(0.66rem, 2.3vw, 0.86rem);
+  letter-spacing: 0.12em;
+  pointer-events: auto;
+  transition:
+    transform 90ms ease,
+    box-shadow 90ms ease,
+    filter 160ms ease;
+  animation: ui-pop-in 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.game-btn:hover {
+  filter: brightness(1.08);
+  transform: translateY(-2px);
+  box-shadow:
+    0 7px 0 #0b3a4c,
+    0 14px 26px rgba(0, 0, 0, 0.5);
+}
+
+.game-btn:active {
+  transform: translateY(4px);
+  box-shadow:
+    0 1px 0 #0b3a4c,
+    0 4px 10px rgba(0, 0, 0, 0.4);
+}
+
+.game-btn:focus-visible {
+  outline: 3px solid #ffe08a;
+  outline-offset: 3px;
+}
+
+.game-btn__label {
+  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.35);
+}
+
+.game-btn__hint {
+  font-size: 0.7em;
+  opacity: 0.8;
+  animation: ui-bob 1.6s ease-in-out infinite;
+}
+
+/* --- Star labels in 3D space --- */
+
+.star-tag {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border: 2px solid #0d1526;
+  border-radius: 3px;
+  background: rgba(12, 18, 34, 0.86);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.55);
+  color: #f2ead9;
+  font-family: var(--font-pixel), 'Courier New', monospace;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.star-tag--locked {
+  color: #7e879b;
+}
+
+.star-tag__check {
+  color: #7fd99a;
+}
+
+/* --- Nav bar in the pixel face --- */
+
+.star-nav {
+  font-family: var(--font-pixel), 'Courier New', monospace;
+}
+
+.star-nav__btn {
+  border-width: 2px;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: none;
+}
+
+.star-nav__progress {
+  font-family: inherit;
+  font-size: 0.58rem;
+}
+
+@media (max-width: 520px) {
+  .star-nav__btn {
+    font-size: 0.55rem;
+  }
+
+  .star-nav__progress {
+    font-size: 0.5rem;
+  }
+}
+
+/* ========================================
+   Scene transition veil + flash
+   ======================================== */
+
+.phase-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: #05070f;
+  pointer-events: none;
+}
+
+.phase-veil--idle {
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.phase-veil--closing {
+  opacity: 1;
+  transition: opacity 240ms cubic-bezier(0.4, 0, 1, 1);
+}
+
+.phase-veil--opening {
+  opacity: 0;
+  transition: opacity 440ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+@keyframes screen-flash {
+  0% {
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.72;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.screen-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 28;
+  background: #fff8e8;
+  pointer-events: none;
+  animation: screen-flash 900ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen-flash {
+    display: none;
+  }
+}
+
+/* ========================================
+   Hover clipping fix
+   ========================================
+   The nav strip scrolls horizontally, so a button lifting on hover was being
+   cut off by the scroll box. Padding gives the lift room to breathe. */
+
+.star-nav {
+  padding: 10px 4px;
+  overflow-y: visible;
+}
+
+/* ========================================
+   Ghost / secondary button
+   ======================================== */
+
+.ghost-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 11px 18px;
+  border: 2px solid rgba(226, 232, 245, 0.28);
+  border-radius: 4px;
+  background: rgba(10, 14, 26, 0.72);
+  color: #dbe4f2;
+  cursor: pointer;
+  font-family: var(--font-pixel), 'Courier New', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  pointer-events: auto;
+  transition:
+    border-color 160ms ease,
+    transform 120ms ease,
+    background 160ms ease;
+}
+
+.ghost-btn:hover {
+  border-color: rgba(226, 232, 245, 0.65);
+  background: rgba(28, 36, 56, 0.85);
+  transform: translateY(-2px);
+}
+
+.ghost-btn:active {
+  transform: translateY(1px);
+}
+
+.ghost-btn:focus-visible {
+  outline: 3px solid #ffe08a;
+  outline-offset: 3px;
+}
+
+/* ========================================
+   Sound toggle
+   ======================================== */
+
+.sound-toggle {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  right: 14px;
+  z-index: 16;
+  min-width: 66px;
+  min-height: 40px;
+  padding: 10px 12px;
+  border: 2px solid rgba(255, 226, 150, 0.35);
+  border-radius: 4px;
+  background: rgba(12, 12, 24, 0.72);
+  color: #ffe8a8;
+  cursor: pointer;
+  font-family: var(--font-pixel), 'Courier New', monospace;
+  font-size: 0.56rem;
+  letter-spacing: 0.08em;
+  transition:
+    border-color 160ms ease,
+    transform 120ms ease;
+}
+
+.sound-toggle:hover {
+  border-color: rgba(255, 226, 150, 0.8);
+  transform: translateY(-2px);
+}
+
+.sound-toggle:focus-visible {
+  outline: 3px solid #ffe08a;
+  outline-offset: 3px;
+}
+
+/* ========================================
+   Gift ceremony UI
+   ======================================== */
+
+.gift-ui {
+  position: fixed;
+  inset: 0;
+  z-index: 14;
+  font-family: var(--font-pixel), 'Courier New', monospace;
+  pointer-events: none;
+}
+
+.gift-ui__back {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top));
+  left: 14px;
+  animation: ui-fade-down 600ms ease-out both;
+}
+
+.gift-ui__panel {
+  /* Sits on the right, vertically centred, clear of the 3D box */
+  position: absolute;
+  top: 50%;
+  right: clamp(16px, 4vw, 54px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: min(360px, calc(100vw - 32px));
+  padding: 20px 22px;
+  border: 3px solid #131a2c;
+  border-radius: 6px;
+  background: rgba(10, 13, 26, 0.9);
+  box-shadow:
+    0 6px 0 rgba(0, 0, 0, 0.55),
+    0 18px 40px rgba(0, 0, 0, 0.55);
+  pointer-events: auto;
+  transform: translateY(-50%);
+  animation: ui-slide-in 620ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+@keyframes ui-slide-in {
+  from {
+    opacity: 0;
+    transform: translate(28px, -50%);
+  }
+  to {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+}
+
+/* On narrow screens it goes back to the bottom where there is room */
+@media (max-width: 760px) {
+  .gift-ui__panel {
+    top: auto;
+    right: 50%;
+    bottom: calc(96px + env(safe-area-inset-bottom));
+    width: min(420px, calc(100vw - 28px));
+    transform: translateX(50%);
+    animation: ui-fade-up 620ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  }
+}
+
+.gift-ui__question {
+  margin: 0;
+  color: #ffd75e;
+  font-size: clamp(0.66rem, 2.4vw, 0.84rem);
+  letter-spacing: 0.12em;
+  text-shadow: 0 2px 0 #4a3208;
+}
+
+.gift-ui__form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  align-items: stretch;
+}
+
+.gift-ui__input {
+  min-height: 46px;
+  padding: 12px 14px;
+  border: 2px solid rgba(160, 190, 230, 0.35);
+  border-radius: 4px;
+  background: rgba(6, 10, 20, 0.9);
+  color: #eaf1ff;
+  font-family: inherit;
+  /* 16px keeps iOS from zooming when the field gains focus */
+  font-size: 16px;
+  letter-spacing: 0.04em;
+}
+
+.gift-ui__input::placeholder {
+  color: #6d7a92;
+}
+
+.gift-ui__input:focus {
+  border-color: rgba(120, 210, 255, 0.8);
+  outline: none;
+}
+
+.game-btn--gift {
+  justify-content: center;
+  background: linear-gradient(180deg, #ffd95e 0%, #eba01f 55%, #b56f0d 100%);
+  border-color: #2a1a04;
+  box-shadow:
+    0 5px 0 #6b3f06,
+    0 10px 20px rgba(0, 0, 0, 0.45);
+  color: #3a2404;
+}
+
+.game-btn--gift:disabled {
+  background: linear-gradient(180deg, #4a4f5e 0%, #363b47 100%);
+  box-shadow: 0 5px 0 #23262e;
+  color: #8a90a0;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.game-btn--small {
+  min-height: 44px;
+  padding: 11px 22px;
+  font-size: 0.6rem;
+}
+
+.gift-ui__panel--won {
+  border-color: #4a3a12;
+  background: rgba(24, 18, 6, 0.92);
+}
+
+.gift-ui__won {
+  margin: 0;
+  color: #ffd75e;
+  font-size: clamp(0.8rem, 3.2vw, 1.05rem);
+  letter-spacing: 0.1em;
+  text-align: center;
+  text-shadow: 0 3px 0 #4a3208;
+}
+
+.gift-ui__note,
+.gift-ui__hint {
+  margin: 0;
+  color: #e4dcc6;
+  font-size: clamp(0.52rem, 2vw, 0.62rem);
+  line-height: 1.9;
+  text-align: center;
+}
+
+.gift-ui__hint {
+  color: #a89b7d;
+}
+
+/* ========================================
+   Sun tag + easter egg
+   ======================================== */
+
+.sun-tag {
+  padding: 6px 12px;
+  border: 2px solid rgba(255, 190, 90, 0.45);
+  border-radius: 3px;
+  background: rgba(30, 14, 4, 0.72);
+  color: #ffd08a;
+  font-family: var(--font-pixel), 'Courier New', monospace;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  transition: all 200ms ease;
+}
+
+.sun-tag--hot {
+  border-color: #ffd08a;
+  background: rgba(80, 34, 6, 0.85);
+  color: #fff2d4;
+}
+
+.egg {
+  position: fixed;
+  inset: 0;
+  z-index: 26;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.egg__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 6, 14, 0.9);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.egg__frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: min(720px, 100%);
+  padding: 22px;
+  border: 3px solid #2a2038;
+  border-radius: 6px;
+  background: rgba(12, 10, 22, 0.95);
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.5);
+  font-family: var(--font-pixel), 'Courier New', monospace;
+  animation: ui-pop-in 480ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.egg__title {
+  margin: 0;
+  color: #ffd75e;
+  font-size: clamp(0.6rem, 2.4vw, 0.78rem);
+  letter-spacing: 0.14em;
+  text-shadow: 0 2px 0 #4a3208;
+}
+
+.egg__video {
+  width: 100%;
+  max-height: 60vh;
+  border: 2px solid #2a2038;
+  border-radius: 4px;
+  background: #000;
+}
+
+.egg__missing {
+  margin: 0;
+  color: #cfc6b0;
+  font-size: 0.58rem;
+  line-height: 2;
+  text-align: center;
+}
+
+.egg__missing code {
+  color: #ffd75e;
+}
+
+@media (max-width: 520px) {
+  .sound-toggle {
+    min-width: 58px;
+    font-size: 0.5rem;
+  }
+
+  .ghost-btn {
+    font-size: 0.52rem;
+    padding: 10px 14px;
+  }
+}
+
+@media (max-width: 760px) {
+  .sound-toggle {
+    display: none;
+  }
+}
+
+@media (min-width: 761px) {
+  .travel-btn--sound {
+    display: none;
+  }
+}
+
+/* ========================================
+   Arcade travel buttons
+   ======================================== */
+
+.travel-btn {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 11px 16px;
+  border: 3px solid #0a0f1c;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #2b3a55 0%, #1b2436 100%);
+  box-shadow:
+    0 4px 0 #060a14,
+    0 8px 16px rgba(0, 0, 0, 0.45);
+  color: #d6e6ff;
+  cursor: pointer;
+  font-family: var(--font-pixel), 'Courier New', monospace;
+  font-size: 0.56rem;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  transition:
+    transform 90ms ease,
+    box-shadow 90ms ease,
+    filter 150ms ease;
+}
+
+.travel-btn:hover:not(:disabled) {
+  filter: brightness(1.2);
+  transform: translateY(-2px);
+  box-shadow:
+    0 6px 0 #060a14,
+    0 12px 22px rgba(0, 0, 0, 0.5);
+}
+
+.travel-btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow:
+    0 1px 0 #060a14,
+    0 3px 8px rgba(0, 0, 0, 0.4);
+}
+
+.travel-btn:focus-visible {
+  outline: 3px solid #ffe08a;
+  outline-offset: 3px;
+}
+
+.travel-btn:disabled {
+  cursor: default;
+  filter: none;
+}
+
+.travel-btn--wide {
+  padding: 12px 24px;
+  font-size: 0.6rem;
+}
+
+.travel-btn--here {
+  background: linear-gradient(180deg, #4ce1ff 0%, #1f8fb2 100%);
+  box-shadow: 0 4px 0 #0a3b4a;
+  color: #04222c;
+}
+
+.travel-btn--gift {
+  background: linear-gradient(180deg, #ffd95e 0%, #d99a1c 100%);
+  box-shadow: 0 4px 0 #6b4a06;
+  color: #3a2404;
+}
+
+.travel-btn--s1 {
+  background: linear-gradient(180deg, #ffd97a 0%, #d99a2a 100%);
+  box-shadow: 0 4px 0 #6b4a06;
+  color: #3d2703;
+}
+
+.travel-btn--s2 {
+  background: linear-gradient(180deg, #7fe0a8 0%, #2f9c68 100%);
+  box-shadow: 0 4px 0 #0d4a2c;
+  color: #042415;
+}
+
+.travel-btn--s3 {
+  background: linear-gradient(180deg, #8fc4ff 0%, #3a76c9 100%);
+  box-shadow: 0 4px 0 #123a68;
+  color: #04203d;
+}
+
+.travel-btn--egg {
+  min-width: 44px;
+  padding: 11px 14px;
+  background: linear-gradient(180deg, #b06bff 0%, #6a2fb5 100%);
+  box-shadow: 0 4px 0 #33115e;
+  color: #f4e8ff;
+  font-size: 0.72rem;
+}
+
+.star-nav--travel {
+  gap: 8px;
+}
+
+.star-nav__tag,
+.star-nav__status {
+  flex: 0 0 auto;
+  color: #93a8c4;
+  font-family: var(--font-pixel), 'Courier New', monospace;
+  font-size: 0.52rem;
+  letter-spacing: 0.1em;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.7);
+  white-space: nowrap;
+}
+
+/* ========================================
+   Star HUD
+   ======================================== */
+
+.star-hud {
+  position: fixed;
+  inset: 0;
+  z-index: 13;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: max(16px, env(safe-area-inset-top)) 16px 92px;
+  font-family: var(--font-pixel), 'Courier New', monospace;
+  pointer-events: none;
+}
+
+.star-hud__plate {
+  position: relative;
+  padding: 14px 26px;
+  border: 3px solid #101726;
+  border-radius: 4px;
+  background: rgba(6, 10, 20, 0.82);
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.5);
+  text-align: center;
+  animation: ui-fade-down 620ms ease-out both;
+}
+
+.star-hud__level {
+  display: block;
+  margin-bottom: 8px;
+  color: #4ce1ff;
+  font-size: 0.5rem;
+  letter-spacing: 0.24em;
+}
+
+.star-hud__title {
+  margin: 0;
+  color: #fff4de;
+  font-size: clamp(0.62rem, 2.6vw, 0.92rem);
+  line-height: 1.6;
+  letter-spacing: 0.06em;
+  text-shadow: 0 3px 0 #1b1430;
+}
+
+.star-hud__meter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.star-hud__bar {
+  position: relative;
+  width: 132px;
+  height: 10px;
+  border: 2px solid #1d2740;
+  background: #070b14;
+}
+
+.star-hud__fill {
+  display: block;
+  height: 100%;
+  background: repeating-linear-gradient(
+    90deg,
+    #4ce1ff 0px,
+    #4ce1ff 5px,
+    #2ba9cc 5px,
+    #2ba9cc 8px
+  );
+  transition: width 320ms ease;
+}
+
+.star-hud__count {
+  color: #9fd7ea;
+  font-size: 0.5rem;
+  letter-spacing: 0.08em;
+}
+
+.star-hud__prompt {
+  margin: 0;
+  color: #e6d9c2;
+  font-size: clamp(0.52rem, 2vw, 0.64rem);
+  letter-spacing: 0.12em;
+  text-shadow: 0 2px 0 #16112a;
+  animation:
+    ui-fade-up 700ms ease-out both,
+    ui-bob 2.6s ease-in-out 700ms infinite;
+}
+
+.star-hud__caret {
+  display: inline-block;
+  margin-right: 6px;
+  color: #4ce1ff;
+  animation: ui-blink 1.1s steps(1) infinite;
+}
+
+/* ========================================
+   Preload indicator
+   ======================================== */
+
+.preload {
+  position: fixed;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  left: 14px;
+  z-index: 17;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--font-pixel), 'Courier New', monospace;
+  font-size: 0.44rem;
+  letter-spacing: 0.1em;
+  color: #7d8ea8;
+  pointer-events: none;
+}
+
+.preload__bar {
+  width: 74px;
+  height: 7px;
+  border: 2px solid #1d2740;
+  background: #070b14;
+}
+
+.preload__fill {
+  display: block;
+  height: 100%;
+  background: #4ce1ff;
+  transition: width 220ms ease;
+}
+
+/* ========================================
+   Photo viewer, arcade framed
+   ======================================== */
+
+.photo-overlay__content {
+  border: 3px solid #101726 !important;
+  border-radius: 4px !important;
+  background: rgba(4, 6, 12, 0.94) !important;
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.55) !important;
+  font-family: var(--font-pixel), 'Courier New', monospace;
+}
+
+.photo-overlay__image {
+  border-radius: 2px !important;
+  background: #000;
+}
+
+.photo-overlay__close {
+  border: 3px solid #101726 !important;
+  border-radius: 3px !important;
+  background: linear-gradient(180deg, #2b3a55 0%, #1b2436 100%) !important;
+  box-shadow: 0 4px 0 #060a14 !important;
+  color: #d6e6ff !important;
+}
+
+.photo-overlay__close:hover {
+  filter: brightness(1.2);
+  transform: translateY(-2px) !important;
+}
+
+/* ========================================
+   Easter egg corners
+   ======================================== */
+
+.egg__corner {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border: 3px solid #ffd75e;
+}
+
+.egg__corner--tl {
+  top: -3px;
+  left: -3px;
+  border-right: 0;
+  border-bottom: 0;
+}
+.egg__corner--tr {
+  top: -3px;
+  right: -3px;
+  border-left: 0;
+  border-bottom: 0;
+}
+.egg__corner--bl {
+  bottom: -3px;
+  left: -3px;
+  border-right: 0;
+  border-top: 0;
+}
+.egg__corner--br {
+  bottom: -3px;
+  right: -3px;
+  border-left: 0;
+  border-top: 0;
+}
+
+.egg__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+@media (max-width: 520px) {
+  .travel-btn {
+    font-size: 0.48rem;
+    padding: 10px 12px;
+  }
+
+  .star-nav__tag,
+  .star-nav__status {
+    font-size: 0.44rem;
+  }
+
+  .star-hud {
+    padding-bottom: 104px;
+  }
+
+  .star-hud__bar {
+    width: 92px;
+  }
+}
+
+/* ========================================
+   ONE house style for every control
+   ========================================
+   Placed last so it normalises the earlier button rules: same pixel face, same
+   chunky border, same hard drop shadow, same press feel. */
+
+.game-btn,
+.travel-btn,
+.ghost-btn,
+.sound-toggle,
+.photo-overlay__close {
+  border-width: 3px;
+  border-style: solid;
+  border-radius: 3px;
+  font-family: var(--font-pixel), 'Courier New', monospace;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  transition:
+    transform 90ms ease,
+    box-shadow 90ms ease,
+    filter 150ms ease;
+}
+
+.game-btn,
+.travel-btn,
+.ghost-btn {
+  min-height: 46px;
+}
+
+.game-btn {
+  gap: 10px;
+  padding: 13px 24px;
+  border-color: #0a0f1c;
+  border-radius: 3px;
+  font-size: 0.62rem;
+}
+
+.game-btn:hover:not(:disabled) {
+  filter: brightness(1.15);
+  transform: translateY(-2px);
+}
+
+.game-btn:active:not(:disabled) {
+  transform: translateY(3px);
+}
+
+/* The launch button adopts the same shape as the travel buttons */
+.game-btn--launch {
+  background: linear-gradient(180deg, #6fd8f0 0%, #2591b3 55%, #16657f 100%);
+  box-shadow:
+    0 5px 0 #093846,
+    0 10px 20px rgba(0, 0, 0, 0.45);
+}
+
+.ghost-btn,
+.sound-toggle {
+  font-size: 0.56rem;
+  box-shadow:
+    0 4px 0 rgba(0, 0, 0, 0.5),
+    0 8px 16px rgba(0, 0, 0, 0.4);
+}
+
+.ghost-btn:active,
+.sound-toggle:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+}
+
+/* Text fields match the buttons */
+.gift-ui__input {
+  border-width: 3px;
+  border-radius: 3px;
+  font-family: var(--font-pixel), 'Courier New', monospace;
+  letter-spacing: 0.06em;
+}
+
+/* ========================================
+   Gift panel nudged left + reveal headline on the left
+   ======================================== */
+
+.gift-ui__panel {
+  right: clamp(24px, 7vw, 96px);
+}
+
+.gift-ui__reveal {
+  position: absolute;
+  top: 50%;
+  left: clamp(20px, 5vw, 68px);
+  width: min(340px, calc(100vw - 40px));
+  pointer-events: none;
+  transform: translateY(-50%);
+  animation: ui-fade-up 700ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+.gift-ui__reveal .gift-ui__won {
+  margin: 0 0 14px;
+  color: #ffd75e;
+  font-size: clamp(1rem, 4.2vw, 1.7rem);
+  line-height: 1.5;
+  text-align: left;
+  text-shadow:
+    0 4px 0 #4a3208,
+    0 8px 18px rgba(0, 0, 0, 0.6);
+}
+
+.gift-ui__cheer {
+  margin: 0 0 14px;
+  color: #fff3d8;
+  font-size: clamp(0.62rem, 2.4vw, 0.8rem);
+  letter-spacing: 0.1em;
+  text-align: left;
+  text-shadow: 0 3px 0 #3a2a12;
+}
+
+.gift-ui__reveal .gift-ui__note,
+.gift-ui__reveal .gift-ui__hint {
+  text-align: left;
+  line-height: 2;
+}
+
+.gift-ui__reveal .gift-ui__note strong {
+  color: #ffd75e;
+}
+
+@media (max-width: 760px) {
+  .gift-ui__reveal {
+    top: max(74px, env(safe-area-inset-top));
+    left: 50%;
+    width: min(420px, calc(100vw - 28px));
+    transform: translateX(-50%);
+  }
+
+  .gift-ui__reveal .gift-ui__won,
+  .gift-ui__cheer,
+  .gift-ui__reveal .gift-ui__note,
+  .gift-ui__reveal .gift-ui__hint {
+    text-align: center;
+  }
+}
+
+/* ========================================
+   Starfield behind the easter egg
+   ======================================== */
+
+.egg__backdrop {
+  background:
+    radial-gradient(
+      1.4px 1.4px at 12% 22%,
+      rgba(255, 255, 255, 0.85),
+      transparent 55%
+    ),
+    radial-gradient(
+      1.2px 1.2px at 78% 14%,
+      rgba(255, 255, 255, 0.7),
+      transparent 55%
+    ),
+    radial-gradient(
+      1.6px 1.6px at 34% 68%,
+      rgba(255, 255, 255, 0.8),
+      transparent 55%
+    ),
+    radial-gradient(
+      1.2px 1.2px at 88% 74%,
+      rgba(255, 255, 255, 0.65),
+      transparent 55%
+    ),
+    radial-gradient(
+      1.3px 1.3px at 58% 42%,
+      rgba(255, 255, 255, 0.7),
+      transparent 55%
+    ),
+    radial-gradient(
+      1.1px 1.1px at 22% 88%,
+      rgba(255, 255, 255, 0.6),
+      transparent 55%
+    ),
+    radial-gradient(
+      1.5px 1.5px at 68% 88%,
+      rgba(255, 255, 255, 0.75),
+      transparent 55%
+    ),
+    radial-gradient(
+      1.2px 1.2px at 46% 8%,
+      rgba(255, 255, 255, 0.6),
+      transparent 55%
+    ),
+    radial-gradient(
+      ellipse at 30% 30%,
+      rgba(60, 30, 100, 0.5),
+      transparent 60%
+    ),
+    radial-gradient(
+      ellipse at 72% 70%,
+      rgba(20, 50, 90, 0.45),
+      transparent 60%
+    ),
+    rgba(4, 6, 14, 0.86) !important;
+  -webkit-backdrop-filter: blur(4px) !important;
+  backdrop-filter: blur(4px) !important;
+}
+
+/* ==========================================================================
+   FINAL LAYOUT PASS — mobile
+   ==========================================================================
+   Everything below is authoritative: it closes out the cascade so no earlier
+   rule can push these elements off screen again. */
+
+/* --- Long / short button labels --- */
+
+.travel-btn__short {
+  display: none;
+}
+
+@media (max-width: 620px) {
+  .travel-btn__full {
+    display: none;
+  }
+
+  .travel-btn__short {
+    display: inline;
+  }
+}
+
+/* --- Gift ceremony: desktop --- */
+
+@media (min-width: 761px) {
+  .gift-ui__panel {
+    top: 50%;
+    right: clamp(24px, 7vw, 96px);
+    bottom: auto;
+    left: auto;
+    width: min(340px, calc(100vw - 32px));
+    transform: translateY(-50%);
+  }
+
+  .gift-ui__reveal {
+    top: 50%;
+    left: clamp(20px, 5vw, 68px);
+    right: auto;
+    width: min(340px, calc(100vw - 40px));
+    transform: translateY(-50%);
+  }
+}
+
+/* --- Gift ceremony: phones and small tablets --- */
+
+@media (max-width: 760px) {
+  /* Question card: compact strip pinned above the nav bar, truly centred */
+  .gift-ui__panel {
+    top: auto;
+    right: auto;
+    bottom: calc(78px + env(safe-area-inset-bottom));
+    left: 50%;
+    width: min(330px, calc(100vw - 24px));
+    gap: 10px;
+    padding: 13px 14px;
+    border-width: 2px;
+    transform: translateX(-50%);
+  }
+
+  .gift-ui__question {
+    font-size: 0.54rem;
+    letter-spacing: 0.08em;
+    text-align: center;
+  }
+
+  .gift-ui__form {
+    gap: 9px;
+  }
+
+  .gift-ui__input {
+    min-height: 40px;
+    padding: 9px 11px;
+    border-width: 2px;
+    /* Stays at 16px so iOS does not zoom in on focus */
+    font-size: 16px;
+  }
+
+  .game-btn--gift {
+    min-height: 40px;
+    padding: 10px 16px;
+    font-size: 0.54rem;
+  }
+
+  /* Reveal headline: small banner at the top, fully on screen */
+  .gift-ui__reveal {
+    top: calc(env(safe-area-inset-top) + 56px);
+    right: auto;
+    left: 50%;
+    width: min(330px, calc(100vw - 24px));
+    transform: translateX(-50%);
+  }
+
+  .gift-ui__reveal .gift-ui__won {
+    margin: 0 0 6px;
+    font-size: 0.92rem;
+    line-height: 1.45;
+    text-align: center;
+  }
+
+  /* The line break is only needed in the tall desktop column */
+  .gift-ui__reveal .gift-ui__won br {
+    display: none;
+  }
+
+  .gift-ui__cheer {
+    margin: 0 0 6px;
+    font-size: 0.54rem;
+    text-align: center;
+  }
+
+  .gift-ui__reveal .gift-ui__note {
+    font-size: 0.48rem;
+    line-height: 1.7;
+    text-align: center;
+  }
+
+  .gift-ui__reveal .gift-ui__hint {
+    font-size: 0.44rem;
+    line-height: 1.7;
+    text-align: center;
+  }
+
+  .gift-ui__back {
+    top: max(12px, env(safe-area-inset-top));
+    left: 10px;
+    min-height: 38px;
+    padding: 9px 12px;
+    font-size: 0.46rem;
+  }
+}
+
+/* --- Travel bar on phones: wraps into tidy rows instead of scrolling --- */
+
+@media (max-width: 620px) {
+  .star-nav {
+    left: 8px;
+    right: 8px;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    max-width: none;
+    padding: 6px 2px;
+    overflow: visible;
+    transform: none;
+  }
+
+  .star-nav__tag {
+    display: none;
+  }
+
+  .star-nav__status {
+    width: 100%;
+    font-size: 0.42rem;
+    text-align: center;
+  }
+
+  .travel-btn {
+    min-width: 46px;
+    min-height: 40px;
+    padding: 9px 11px;
+    border-width: 2px;
+    box-shadow:
+      0 3px 0 #060a14,
+      0 6px 12px rgba(0, 0, 0, 0.4);
+    font-size: 0.52rem;
+  }
+
+  .travel-btn--wide {
+    padding: 10px 16px;
+    font-size: 0.5rem;
+  }
+
+  .travel-btn--egg {
+    min-width: 40px;
+    padding: 9px 10px;
+    font-size: 0.62rem;
+  }
+
+  /* Keep the sound button clear of the travel bar */
+  .sound-toggle {
+    min-width: 54px;
+    min-height: 36px;
+    padding: 8px 9px;
+    font-size: 0.44rem;
+  }
+}
+
+/* Very narrow phones */
+@media (max-width: 380px) {
+  .travel-btn {
+    min-width: 42px;
+    padding: 8px 9px;
+    font-size: 0.46rem;
+  }
+
+  .gift-ui__panel {
+    bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+}
+
+/* ==========================================================================
+   CENTERING FIX + MOBILE SOUND BUTTON
+   ==========================================================================
+   `animation-fill-mode: both` keeps the last keyframe's `transform`, and
+   animations outrank normal declarations in the cascade. Any rule trying to
+   centre these panels with `transform` was therefore ignored, which pushed them
+   off screen. The panels are now anchored with left/right instead, and each
+   animation ends on the transform that its layout actually needs. */
+
+/* Ends on the -50% the desktop column needs for vertical centring */
+@keyframes ui-center-in {
+  from {
+    opacity: 0;
+    transform: translateY(-38%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-50%);
+  }
+}
+
+/* Ends on an identity transform, for panels anchored with left/right */
+@keyframes ui-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (min-width: 761px) {
+  /* Desktop keeps the side columns, with matching animations */
+  .gift-ui__panel {
+    animation: ui-slide-in 620ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  }
+
+  .gift-ui__reveal {
+    animation: ui-center-in 700ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  }
+}
+
+@media (max-width: 760px) {
+  /* Question card: full-width strip above the travel bar, no transform at all */
+  .gift-ui__panel {
+    top: auto;
+    right: 12px;
+    bottom: calc(84px + env(safe-area-inset-bottom));
+    left: 12px;
+    width: auto;
+    max-width: none;
+    transform: none;
+    animation: ui-rise-in 480ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  }
+
+  /* Reveal banner: same treatment, pinned to the top */
+  .gift-ui__reveal {
+    top: calc(env(safe-area-inset-top) + 54px);
+    right: 12px;
+    bottom: auto;
+    left: 12px;
+    width: auto;
+    max-width: none;
+    transform: none;
+    animation: ui-rise-in 560ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  }
+
+  /* Sound button moves to the bottom-left corner */
+  .sound-toggle {
+    top: auto;
+    right: auto;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    left: 10px;
+  }
+
+  /* Travel bar keeps clear of the sound button */
+  .star-nav {
+    left: 74px;
+    right: 10px;
+  }
+
+  /* Loading readout moves up top so it cannot collide either */
+  .preload {
+    top: max(12px, env(safe-area-inset-top));
+    bottom: auto;
+    left: 10px;
+  }
+}
+
+/* ==========================================================================
+   FINAL MOBILE POLISH
+   ========================================================================== */
+
+/* Sound button sitting inside the travel bar */
+.travel-btn--sound {
+  min-width: 62px;
+  background: linear-gradient(180deg, #4a5570 0%, #2b3245 100%);
+  box-shadow: 0 4px 0 #12161f;
+  color: #ffe8a8;
+}
+
+@media (max-width: 620px) {
+  .travel-btn--sound {
+    min-width: 52px;
+  }
+}
+
+@media (max-width: 760px) {
+  /* The bar owns the bottom edge again now that sound lives inside it */
+  .star-nav {
+    left: 8px;
+    right: 8px;
+  }
+
+  /* Loading readout pinned to the bottom-right corner */
+  .preload {
+    top: auto;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    left: auto;
+    right: 12px;
+  }
+
+  /* Reveal banner: centred above the box, nudged down a little */
+  .gift-ui__reveal {
+    top: calc(env(safe-area-inset-top) + 84px);
+    text-align: center;
+  }
+
+  .gift-ui__reveal .gift-ui__won {
+    margin: 0 0 8px;
+    font-size: 1.02rem;
+    text-align: center;
+  }
+
+  .gift-ui__cheer {
+    margin: 0;
+    font-size: 0.58rem;
+    text-align: center;
+  }
+
+  /* Keep just the two headline lines on a phone screen */
+  .gift-ui__reveal .gift-ui__note,
+  .gift-ui__reveal .gift-ui__hint {
+    display: none;
+  }
+
+  /* Lift the intro prompt away from the bottom edge */
+  .intro-ui {
+    padding-bottom: calc(clamp(58px, 14vh, 96px) + env(safe-area-inset-bottom));
+  }
+}
+
+/* Desktop keeps the full reveal text */
+@media (min-width: 761px) {
+  .gift-ui__reveal .gift-ui__note,
+  .gift-ui__reveal .gift-ui__hint {
+    display: block;
+  }
+}

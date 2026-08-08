@@ -1,0 +1,8 @@
+.next
+node_modules
+coverage
+out
+build
+public/models
+public/photos
+public/video
