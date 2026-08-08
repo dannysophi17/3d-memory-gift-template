@@ -15,6 +15,8 @@ No Three.js knowledge is required for basic customization.
 
 **[Live Demo](https://3d-memory-gift-template.vercel.app/)** · **[Use this template](https://github.com/dannysophi17/3d-memory-gift-template/generate)**
 
+![3D Memory Gift Template space experience](docs/assets/demo-space.png)
+
 ---
 
 ## About the project
