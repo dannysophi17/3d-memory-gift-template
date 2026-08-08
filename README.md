@@ -1,5 +1,10 @@
 # 3D Memory Gift Template
 
+[![CI](https://github.com/dannysophi17/3d-memory-gift-template/actions/workflows/ci.yml/badge.svg)](https://github.com/dannysophi17/3d-memory-gift-template/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)](https://nextjs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+
 A customizable interactive 3D experience for creating digital memory gifts, birthday surprises, anniversaries, or other meaningful moments.
 
 Built with Next.js, React Three Fiber, Three.js, and Zustand.
@@ -8,7 +13,7 @@ The template lets someone explore a small 3D universe, visit memory stars, disco
 
 No Three.js knowledge is required for basic customization.
 
-[Live Demo](https://3d-memory-gift-template.vercel.app/) · [Use this template](https://github.com/dannysophi17/3d-memory-gift-template/generate)
+**[Live Demo](https://3d-memory-gift-template.vercel.app/)** · **[Use this template](https://github.com/dannysophi17/3d-memory-gift-template/generate)**
 
 ---
 
